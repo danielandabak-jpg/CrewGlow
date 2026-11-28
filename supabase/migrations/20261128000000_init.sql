@@ -317,6 +317,11 @@ revoke all on function public.send_friend_request(text) from public, anon;
 grant execute on function public.send_friend_request(text) to authenticated;
 revoke all on function public.open_room_with(uuid, text) from public, anon;
 grant execute on function public.open_room_with(uuid, text) to authenticated;
+-- Hilfsfunktionen für RLS: nicht für anonyme Aufrufer.
+revoke all on function public.are_friends(uuid, uuid) from public, anon;
+grant execute on function public.are_friends(uuid, uuid) to authenticated;
+revoke all on function public.is_room_member(uuid, uuid) from public, anon;
+grant execute on function public.is_room_member(uuid, uuid) to authenticated;
 
 -- Realtime: Änderungen an Sessions und Nachrichten live an die Web-App pushen.
 alter publication supabase_realtime add table public.glow_sessions;
