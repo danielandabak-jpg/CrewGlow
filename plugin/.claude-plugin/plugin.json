@@ -1,0 +1,34 @@
+{
+  "name": "embercrew",
+  "version": "0.1.0",
+  "description": "Zeigt deiner Crew automatisch, wenn du gerade mit Claude codest – du entscheidest, wie viel sie sieht.",
+  "author": {
+    "name": "Daniel Andabak",
+    "url": "https://github.com/danielandabak-jpg"
+  },
+  "homepage": "https://github.com/danielandabak-jpg/EmberCrew",
+  "repository": "https://github.com/danielandabak-jpg/EmberCrew",
+  "license": "MIT",
+  "keywords": ["presence", "social", "friends", "multiplayer"],
+  "userConfig": {
+    "supabase_url": {
+      "type": "string",
+      "title": "EmberCrew Server-URL",
+      "description": "Supabase-Projekt-URL, z. B. https://xyz.supabase.co",
+      "required": true
+    },
+    "supabase_anon_key": {
+      "type": "string",
+      "title": "EmberCrew Public Key",
+      "description": "Der öffentliche anon/publishable Key des Supabase-Projekts",
+      "required": true
+    },
+    "device_token": {
+      "type": "string",
+      "title": "Geräte-Token",
+      "description": "Im EmberCrew-Dashboard unter 'Geräte' erzeugen (beginnt mit ember_)",
+      "required": true,
+      "sensitive": true
+    }
+  }
+}

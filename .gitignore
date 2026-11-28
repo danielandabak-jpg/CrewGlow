@@ -1,0 +1,6 @@
+node_modules/
+web/config.js
+.env
+.env.*
+.DS_Store
+.embercrew-private

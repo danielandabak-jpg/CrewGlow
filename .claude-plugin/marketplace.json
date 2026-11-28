@@ -1,0 +1,17 @@
+{
+  "name": "embercrew",
+  "owner": {
+    "name": "Daniel Andabak",
+    "url": "https://github.com/danielandabak-jpg"
+  },
+  "metadata": {
+    "description": "EmberCrew – sieh, wann deine Freunde gerade mit KI coden."
+  },
+  "plugins": [
+    {
+      "name": "embercrew",
+      "source": "./plugin",
+      "description": "Meldet deine Claude-Code-Sessions automatisch an deine Crew – du bestimmst, wie viel sichtbar ist."
+    }
+  ]
+}
