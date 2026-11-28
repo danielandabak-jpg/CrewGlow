@@ -1,6 +1,6 @@
 {
   "name": "crewglow",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zeigt deiner Crew automatisch, wenn du gerade mit Claude codest – du entscheidest, wie viel sie sieht.",
   "author": {
     "name": "Daniel Andabak",

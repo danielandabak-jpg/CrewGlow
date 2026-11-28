@@ -19,6 +19,7 @@ import path from 'node:path';
 const STATE_DIR = path.join(os.homedir(), '.crewglow');
 const LOG_FILE = path.join(STATE_DIR, 'crewglow.log');
 const PENDING_SUMMARY = path.join(STATE_DIR, 'pending-summary.txt');
+const LAST_RESULT = path.join(STATE_DIR, 'last-result.json');
 const PRIVATE_MARKER = '.crewglow-private';
 const HEARTBEAT_EVERY_MS = 2 * 60 * 1000; // PostToolUse höchstens alle 2 Minuten melden
 const REQUEST_TIMEOUT_MS = 3000;
@@ -44,10 +45,11 @@ export function loadConfig(env = process.env) {
   try {
     file = JSON.parse(fs.readFileSync(path.join(STATE_DIR, 'config.json'), 'utf8'));
   } catch { /* optional */ }
+  const pick = (...vals) => String(vals.find((v) => v && String(v).trim()) ?? '').trim();
   return {
-    url: (env.CLAUDE_PLUGIN_OPTION_SUPABASE_URL || env.CREWGLOW_URL || file.url || '').replace(/\/+$/, ''),
-    anonKey: env.CLAUDE_PLUGIN_OPTION_SUPABASE_ANON_KEY || env.CREWGLOW_ANON_KEY || file.anonKey || '',
-    token: env.CLAUDE_PLUGIN_OPTION_DEVICE_TOKEN || env.CREWGLOW_TOKEN || file.token || '',
+    url: pick(env.CLAUDE_PLUGIN_OPTION_SUPABASE_URL, env.CREWGLOW_URL, file.url).replace(/\/+$/, ''),
+    anonKey: pick(env.CLAUDE_PLUGIN_OPTION_SUPABASE_ANON_KEY, env.CREWGLOW_ANON_KEY, file.anonKey),
+    token: pick(env.CLAUDE_PLUGIN_OPTION_DEVICE_TOKEN, env.CREWGLOW_TOKEN, file.token),
   };
 }
 
@@ -134,10 +136,47 @@ function takePendingSummary() {
   }
 }
 
+/** Prüft die Konfiguration ohne Netzwerk. Gibt null oder einen Fehler zurück. Exportiert für Tests. */
+export function checkConfig(cfg) {
+  const missing = [];
+  if (!cfg.url) missing.push('Server-URL');
+  if (!cfg.anonKey) missing.push('Public Key');
+  if (!cfg.token) missing.push('Geräte-Token');
+  if (missing.length) return { ok: false, error: 'not_configured', detail: `fehlt: ${missing.join(', ')}` };
+  // https:// – oder http:// nur für lokales Supabase (supabase start).
+  if (!/^(https:\/\/[\w.-]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)/.test(cfg.url)) {
+    return { ok: false, error: 'bad_url', detail: 'Server-URL muss mit https:// beginnen' };
+  }
+  if (!/^glow_[0-9a-f]{48}$/.test(cfg.token)) {
+    return {
+      ok: false, error: 'token_format',
+      detail: `Token hat das falsche Format (erwartet: glow_ + 48 Zeichen, bekommen: ${cfg.token.length} Zeichen, beginnt mit "${cfg.token.slice(0, 5)}")`,
+    };
+  }
+  return null;
+}
+
+/** Ergebnis des letzten Pings – ohne Geheimnisse – für /crewglow:test. */
+function writeLastResult(event, result) {
+  try {
+    ensureStateDir();
+    fs.writeFileSync(LAST_RESULT, JSON.stringify({
+      at: new Date().toISOString(), event,
+      ok: !!result?.ok, error: result?.error ?? null, detail: result?.detail ?? null,
+      share_level: result?.share_level ?? null, visible: result?.visible ?? null,
+    }, null, 2));
+  } catch { /* egal */ }
+}
+
+function readLastResult() {
+  try { return JSON.parse(fs.readFileSync(LAST_RESULT, 'utf8')); } catch { return null; }
+}
+
 async function ping(cfg, body) {
-  if (!cfg.url || !cfg.anonKey || !cfg.token) {
-    log('nicht konfiguriert (URL, Key oder Token fehlt)');
-    return { ok: false, error: 'not_configured' };
+  const bad = checkConfig(cfg);
+  if (bad) {
+    log(`Konfiguration: ${bad.error} – ${bad.detail}`);
+    return bad;
   }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
@@ -153,8 +192,13 @@ async function ping(cfg, body) {
       signal: ctrl.signal,
     });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) log(`HTTP ${res.status}: ${JSON.stringify(json)}`);
+    if (!res.ok) {
+      log(`HTTP ${res.status}: ${JSON.stringify(json)}`);
+      return { ok: false, error: `http_${res.status}`, detail: json?.message ?? null };
+    }
     return json;
+  } catch (e) {
+    return { ok: false, error: 'network', detail: e?.name === 'AbortError' ? 'Zeitüberschreitung' : String(e?.message || e) };
   } finally {
     clearTimeout(timer);
   }
@@ -203,7 +247,8 @@ async function cmdHook() {
   if (!body) return;
 
   const result = await ping(loadConfig(), body);
-  if (result?.ok === false) log(`ping ${body.p_event} fehlgeschlagen: ${result.error}`);
+  if (result?.ok === false) log(`ping ${body.p_event} fehlgeschlagen: ${result.error}${result.detail ? ` (${result.detail})` : ''}`);
+  writeLastResult(body.p_event, result);
 
   if (body.p_event === 'end') forgetSession(sessionId);
   else rememberPing(sessionId);
@@ -237,13 +282,46 @@ function cmdPrivate(args) {
   }
 }
 
+const HINTS = {
+  not_configured: 'Werte fehlen. Trage sie ein mit: /plugin configure crewglow@crewglow (oder per --values-stdin).',
+  token_format: 'Das Token ist falsch eingetragen (Platzhalter, abgeschnitten oder mit Leerzeichen). Neues Token im Dashboard erzeugen und erneut konfigurieren.',
+  invalid_token: 'Der Server kennt das Token nicht. Neues Token im Dashboard unter "Geräte" erzeugen, komplett kopieren und erneut konfigurieren.',
+  bad_url: 'Die Server-URL stimmt nicht. Sie muss https://….supabase.co sein.',
+  network: 'Server nicht erreichbar – Internetverbindung oder Server-URL prüfen.',
+};
+
+function describe(result) {
+  if (result?.ok) {
+    return result.visible === false
+      ? 'Verbindung ok – du bist aber auf "Unsichtbar" gestellt.'
+      : `Verbindung ok (Freigabestufe: ${result.share_level ?? '?'})`;
+  }
+  const hint = HINTS[result?.error] ?? '';
+  return `Fehler: ${result?.error ?? 'unbekannt'}${result?.detail ? ` – ${result.detail}` : ''}${hint ? `\n  → ${hint}` : ''}`;
+}
+
 async function cmdTest() {
   const cfg = loadConfig();
-  const result = await ping(cfg, { p_event: 'heartbeat', p_session_id: 'crewglow-test' }).catch((e) => ({ ok: false, error: e.message }));
-  console.log(result?.ok ? `CrewGlow: Verbindung ok (Freigabestufe: ${result.share_level ?? 'off'})` : `CrewGlow: Fehler – ${result?.error ?? 'unbekannt'}`);
-  if (result?.ok && result.visible) {
-    await ping(cfg, { p_event: 'end', p_session_id: 'crewglow-test' }).catch(() => {});
+  const configured = cfg.url || cfg.anonKey || cfg.token;
+
+  // Fall 1: Werte sind in dieser Umgebung vorhanden (z. B. per CREWGLOW_*-Variablen) -> live testen.
+  if (configured) {
+    const result = await ping(cfg, { p_event: 'heartbeat', p_session_id: 'crewglow-test' });
+    console.log(`CrewGlow (Live-Test): ${describe(result)}`);
+    if (result?.ok && result.visible) await ping(cfg, { p_event: 'end', p_session_id: 'crewglow-test' }).catch(() => {});
+    return;
   }
+
+  // Fall 2: Aufruf aus Claude Code (Bash-Tool) – dort kommen die Plugin-Werte nicht an.
+  // Deshalb das Ergebnis des letzten Hook-Pings auswerten.
+  const last = readLastResult();
+  if (!last) {
+    console.log('CrewGlow: Noch kein Hook gelaufen. Starte Claude Code neu (neue Session), damit die Hooks aktiv werden, und versuche es dann erneut.');
+    return;
+  }
+  const ageMin = Math.round((Date.now() - new Date(last.at)) / 60000);
+  console.log(`CrewGlow (letzter automatischer Ping vor ${ageMin} Min., Event "${last.event}"): ${describe(last)}`);
+  if (last.ok && ageMin > 15) console.log('  Hinweis: Der letzte Ping ist schon etwas her – läuft gerade eine Session?');
 }
 
 async function main() {

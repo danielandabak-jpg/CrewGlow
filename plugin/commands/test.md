@@ -7,4 +7,6 @@ Führe aus:
 
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/crewglow.mjs" test`
 
-Gib das Ergebnis kurz wieder. Falls ein Fehler kommt: Bei `invalid_token` soll der Nutzer im Dashboard ein neues Geräte-Token erzeugen und es über `/plugin` → CrewGlow → Konfigurieren eintragen; bei `not_configured` fehlen Server-URL, Key oder Token.
+Gib das Ergebnis kurz und auf Deutsch wieder, inklusive des Hinweises hinter dem Pfeil (→), falls einer da ist.
+
+Wichtig zum Verständnis: Die Plugin-Einstellungen (URL, Key, Token) erreichen nur die automatischen Hooks, nicht diesen Befehl. Der Test zeigt deshalb das Ergebnis des **letzten automatischen Pings**. Nach einer Änderung der Konfiguration muss Claude Code neu gestartet werden; erst danach ist das Ergebnis aktuell.
