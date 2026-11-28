@@ -65,7 +65,13 @@ In Claude Code:
 /plugin install crewglow@crewglow
 ```
 
-Claude Code fragt nach Server-URL, Public Key und Geräte-Token (das Token landet im sicheren Credential Store, nicht in der `settings.json`). Danach:
+Dann die drei Werte eintragen – Server-URL, Public Key und Geräte-Token (das Token landet im sicheren Credential Store, nicht in der `settings.json`):
+
+```
+/plugin configure crewglow@crewglow
+```
+
+Claude Code neu starten, damit die Hooks aktiv werden. Danach:
 
 ```
 /crewglow:test       # Verbindung prüfen
