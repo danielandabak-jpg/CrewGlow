@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EmberCrew</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+<title>CrewGlow</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
 <style>
   :root {
     --bg: #14110f; --panel: #1d1916; --panel-2: #26201c; --line: #352d27;
-    --text: #f3ece6; --muted: #a39486; --ember: #ff7a2f; --ember-2: #ffb347;
+    --text: #f3ece6; --muted: #a39486; --glow: #ff7a2f; --glow-2: #ffb347;
     --ok: #6fcf97; --danger: #ef6b6b; --radius: 14px;
   }
   * { box-sizing: border-box; }
@@ -16,7 +16,7 @@
          font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
   header { display: flex; align-items: center; justify-content: space-between; padding: 18px 28px; border-bottom: 1px solid var(--line); }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: .2px; }
-  .brand .logo { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, var(--ember-2), var(--ember) 55%, #a8380a);
+  .brand .logo { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, var(--glow-2), var(--glow) 55%, #a8380a);
                  box-shadow: 0 0 18px 2px #ff7a2f88; }
   main { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
@@ -25,7 +25,7 @@
   .stack { display: flex; flex-direction: column; gap: 20px; }
   input, select, textarea { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: inherit; }
   input:focus, textarea:focus { outline: 2px solid #ff7a2f66; border-color: transparent; }
-  button { background: var(--ember); color: #1b0f07; border: 0; border-radius: 10px; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  button { background: var(--glow); color: #1b0f07; border: 0; border-radius: 10px; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; }
   button:hover { filter: brightness(1.08); }
   button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
   button.small { padding: 5px 10px; font-size: 13px; }
@@ -43,13 +43,13 @@
   /* Crew */
   .friend { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; padding: 12px 6px; border-top: 1px solid var(--line); }
   .friend:first-of-type { border-top: 0; }
-  .ember { width: 36px; height: 36px; border-radius: 50%; background: #3a322c; position: relative; display: grid; place-items: center; font-weight: 700; color: var(--muted); }
-  .ember.live { background: radial-gradient(circle at 40% 35%, var(--ember-2), var(--ember) 55%, #a8380a); color: #2b1307;
+  .glow { width: 36px; height: 36px; border-radius: 50%; background: #3a322c; position: relative; display: grid; place-items: center; font-weight: 700; color: var(--muted); }
+  .glow.live { background: radial-gradient(circle at 40% 35%, var(--glow-2), var(--glow) 55%, #a8380a); color: #2b1307;
                 animation: glow 2.6s ease-in-out infinite; }
   @keyframes glow { 0%,100% { box-shadow: 0 0 10px 1px #ff7a2f77; } 50% { box-shadow: 0 0 22px 5px #ff7a2fbb; } }
   .fname { font-weight: 600; }
   .fstatus { font-size: 14px; color: var(--muted); }
-  .fstatus b { color: var(--ember-2); font-weight: 600; }
+  .fstatus b { color: var(--glow-2); font-weight: 600; }
   .summary { font-size: 14px; margin-top: 2px; color: var(--text); opacity: .9; font-style: italic; }
   .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); margin-left: 6px; }
   .empty { padding: 18px 4px; color: var(--muted); }
@@ -57,13 +57,13 @@
   /* Levels */
   .levels { display: grid; gap: 8px; }
   .level { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
-  .level:has(input:checked) { border-color: var(--ember); background: #ff7a2f12; }
-  .level input { margin-top: 4px; accent-color: var(--ember); }
+  .level:has(input:checked) { border-color: var(--glow); background: #ff7a2f12; }
+  .level input { margin-top: 4px; accent-color: var(--glow); }
   .level small { display: block; color: var(--muted); }
 
   /* Tokens */
-  .token-box { background: #0e0c0b; border: 1px dashed var(--ember); border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 14px; }
-  .token-box code { word-break: break-all; color: var(--ember-2); }
+  .token-box { background: #0e0c0b; border: 1px dashed var(--glow); border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 14px; }
+  .token-box code { word-break: break-all; color: var(--glow-2); }
   .device { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 14px; }
 
   /* Chat */
@@ -85,7 +85,7 @@
 <!-- Login -->
 <section id="view-auth" class="center hidden">
   <div class="card">
-    <div class="brand"><span class="logo"></span> EmberCrew</div>
+    <div class="brand"><span class="logo"></span> CrewGlow</div>
     <p class="muted">Sieh, wann deine Freunde gerade mit KI coden – und brainstormt zusammen.</p>
     <form id="auth-form" class="form">
       <input id="auth-email" type="email" placeholder="E-Mail" required autocomplete="email">
@@ -113,7 +113,7 @@
 <!-- App -->
 <section id="view-app" class="hidden">
   <header>
-    <div class="brand"><span class="logo"></span> EmberCrew</div>
+    <div class="brand"><span class="logo"></span> CrewGlow</div>
     <div class="row"><span class="muted" id="me-label"></span><button class="ghost small" id="btn-logout">Logout</button></div>
   </header>
   <main>
@@ -141,8 +141,8 @@
         <div class="levels" id="levels">
           <label class="level"><input type="radio" name="lvl" value="off"><div>Unsichtbar<small>Niemand sieht deine Sessions.</small></div></label>
           <label class="level"><input type="radio" name="lvl" value="status"><div>Nur Status<small>„codet gerade mit Claude Code“</small></div></label>
-          <label class="level"><input type="radio" name="lvl" value="project"><div>Status + Projekt<small>Zusätzlich der Repo-/Ordnername. Private Projekte mit <code>/embercrew:private</code> ausnehmen.</small></div></label>
-          <label class="level"><input type="radio" name="lvl" value="summary"><div>Status + Projekt + Zusammenfassung<small>Ein Satz, den du mit <code>/embercrew:status</code> aktiv teilst.</small></div></label>
+          <label class="level"><input type="radio" name="lvl" value="project"><div>Status + Projekt<small>Zusätzlich der Repo-/Ordnername. Private Projekte mit <code>/crewglow:private</code> ausnehmen.</small></div></label>
+          <label class="level"><input type="radio" name="lvl" value="summary"><div>Status + Projekt + Zusammenfassung<small>Ein Satz, den du mit <code>/crewglow:status</code> aktiv teilst.</small></div></label>
         </div>
       </div>
 
@@ -163,7 +163,7 @@
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const cfg = window.EMBERCREW_CONFIG;
+const cfg = window.CREWGLOW_CONFIG;
 const $ = (id) => document.getElementById(id);
 if (!cfg?.supabaseUrl || cfg.supabaseUrl.includes('DEIN-PROJEKT')) {
   document.body.innerHTML = '<div class="center"><div class="card"><h1>Fast fertig</h1><p class="muted">Kopiere <code>web/config.example.js</code> nach <code>web/config.js</code> und trage URL + Key deines Supabase-Projekts ein.</p></div></div>';
@@ -171,7 +171,7 @@ if (!cfg?.supabaseUrl || cfg.supabaseUrl.includes('DEIN-PROJEKT')) {
 }
 const sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
 
-const state = { me: null, profile: null, friends: [], requests: [], embers: [], room: null, roomFriend: null, channels: [] };
+const state = { me: null, profile: null, friends: [], requests: [], glows: [], room: null, roomFriend: null, channels: [] };
 
 // ---------- Helfer ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -224,32 +224,32 @@ $('onboard-form').addEventListener('submit', async (e) => {
 
 // ---------- Crew ----------
 async function loadCrew() {
-  const [{ data: fs }, { data: embers }] = await Promise.all([
+  const [{ data: fs }, { data: glows }] = await Promise.all([
     sb.from('friendships').select('*'),
-    sb.from('live_embers').select('*'),
+    sb.from('live_glows').select('*'),
   ]);
   const ids = [...new Set((fs || []).flatMap((f) => [f.requester, f.addressee]).filter((id) => id !== state.me.id))];
   const { data: profiles } = ids.length ? await sb.from('profiles').select('id, username, display_name').in('id', ids) : { data: [] };
   const byId = Object.fromEntries((profiles || []).map((p) => [p.id, p]));
   state.friends = (fs || []).filter((f) => f.status === 'accepted').map((f) => byId[f.requester === state.me.id ? f.addressee : f.requester]).filter(Boolean);
   state.requests = (fs || []).filter((f) => f.status === 'pending').map((f) => ({ ...f, incoming: f.addressee === state.me.id, other: byId[f.addressee === state.me.id ? f.requester : f.addressee] }));
-  state.embers = embers || [];
+  state.glows = glows || [];
   renderCrew(); renderRequests();
 }
 
 function renderCrew() {
   const el = $('crew');
   if (!state.friends.length) { el.innerHTML = '<div class="empty">Noch niemand in deiner Crew. Füg rechts einen Freund über seinen Usernamen hinzu.</div>'; return; }
-  const live = (id) => state.embers.filter((e) => e.user_id === id && Date.now() - new Date(e.last_seen) < 10 * 60000);
+  const live = (id) => state.glows.filter((e) => e.user_id === id && Date.now() - new Date(e.last_seen) < 10 * 60000);
   const sorted = [...state.friends].sort((a, b) => (live(b.id).length - live(a.id).length) || nameOf(a).localeCompare(nameOf(b)));
   el.innerHTML = sorted.map((f) => {
     const sessions = live(f.id);
     const s = sessions.sort((a, b) => new Date(b.last_seen) - new Date(a.last_seen))[0];
     const status = s
-      ? `<div class="fstatus">🔥 codet gerade mit <b>${esc(toolName(s.tool))}</b>${s.project ? ` an <b>${esc(s.project)}</b>` : ''} · ${since(s.started_at)}${sessions.length > 1 ? `<span class="pill">${sessions.length} Sessions</span>` : ''}</div>${s.summary ? `<div class="summary">„${esc(s.summary)}“</div>` : ''}`
+      ? `<div class="fstatus">✨ codet gerade mit <b>${esc(toolName(s.tool))}</b>${s.project ? ` an <b>${esc(s.project)}</b>` : ''} · ${since(s.started_at)}${sessions.length > 1 ? `<span class="pill">${sessions.length} Sessions</span>` : ''}</div>${s.summary ? `<div class="summary">„${esc(s.summary)}“</div>` : ''}`
       : '<div class="fstatus">offline</div>';
     return `<div class="friend">
-      <div class="ember ${s ? 'live' : ''}">${esc(nameOf(f)[0].toUpperCase())}</div>
+      <div class="glow ${s ? 'live' : ''}">${esc(nameOf(f)[0].toUpperCase())}</div>
       <div><div class="fname">${esc(nameOf(f))} <span class="muted" style="font-weight:400">@${esc(f.username)}</span></div>${status}</div>
       <button class="${s ? '' : 'ghost'} small" data-talk="${f.id}">Lass reden</button>
     </div>`;
@@ -297,8 +297,8 @@ $('token-form').addEventListener('submit', async (e) => {
   box.classList.remove('hidden');
   box.innerHTML = `<b>Dein Token – wird nur jetzt angezeigt:</b><br><code>${esc(token)}</code> <button class="small ghost" id="copy-token">Kopieren</button>
     <p class="muted" style="margin:10px 0 0">In Claude Code:<br>
-    <code>/plugin marketplace add danielandabak-jpg/EmberCrew</code><br>
-    <code>/plugin install embercrew@embercrew</code><br>
+    <code>/plugin marketplace add danielandabak-jpg/CrewGlow</code><br>
+    <code>/plugin install crewglow@crewglow</code><br>
     Dann nach Server-URL (<code>${esc(cfg.supabaseUrl)}</code>), Public Key und diesem Token gefragt.</p>`;
   $('copy-token').onclick = () => navigator.clipboard.writeText(token).then(() => toast('Kopiert'));
   $('token-label').value = ''; loadDevices();
@@ -346,7 +346,7 @@ function subscribe() {
   let t;
   const refresh = () => { clearTimeout(t); t = setTimeout(loadCrew, 300); };
   state.channels.push(
-    sb.channel('embers').on('postgres_changes', { event: '*', schema: 'public', table: 'ember_sessions' }, refresh).subscribe(),
+    sb.channel('glows').on('postgres_changes', { event: '*', schema: 'public', table: 'glow_sessions' }, refresh).subscribe(),
     sb.channel('friends').on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, refresh).subscribe(),
     sb.channel('msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_messages' }, (p) => {
       const m = p.new;
@@ -357,7 +357,7 @@ function subscribe() {
       }
     }).subscribe(),
   );
-  setInterval(renderCrew, 30000); // "seit X Min." aktualisieren, abgelaufene Embers ausblenden
+  setInterval(renderCrew, 30000); // "seit X Min." aktualisieren, abgelaufene Glows ausblenden
   setInterval(loadCrew, 120000);  // Sicherheitsnetz, falls Realtime mal hängt
 }
 

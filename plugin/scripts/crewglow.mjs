@@ -1,25 +1,25 @@
 #!/usr/bin/env node
-// EmberCrew – meldet Claude-Code-Sessions an deine Crew.
+// CrewGlow – meldet Claude-Code-Sessions an deine Crew.
 //
 // Aufrufe:
-//   embercrew.mjs hook                 von Claude-Code-Hooks (liest Hook-JSON von stdin)
-//   embercrew.mjs status "<text>"      Kurz-Zusammenfassung vormerken (wird beim nächsten Stop gesendet)
-//   embercrew.mjs status --clear       Zusammenfassung entfernen
-//   embercrew.mjs private [on|off]     aktuelles Projekt privat schalten (.embercrew-private)
-//   embercrew.mjs test                 Verbindung prüfen
+//   crewglow.mjs hook                 von Claude-Code-Hooks (liest Hook-JSON von stdin)
+//   crewglow.mjs status "<text>"      Kurz-Zusammenfassung vormerken (wird beim nächsten Stop gesendet)
+//   crewglow.mjs status --clear       Zusammenfassung entfernen
+//   crewglow.mjs private [on|off]     aktuelles Projekt privat schalten (.crewglow-private)
+//   crewglow.mjs test                 Verbindung prüfen
 //
 // Grundregel: Ein Hook darf NIE deine Session stören. Fehler werden still
-// geloggt (~/.embercrew/embercrew.log) und das Skript endet immer mit Code 0.
+// geloggt (~/.crewglow/crewglow.log) und das Skript endet immer mit Code 0.
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const STATE_DIR = path.join(os.homedir(), '.embercrew');
-const LOG_FILE = path.join(STATE_DIR, 'embercrew.log');
+const STATE_DIR = path.join(os.homedir(), '.crewglow');
+const LOG_FILE = path.join(STATE_DIR, 'crewglow.log');
 const PENDING_SUMMARY = path.join(STATE_DIR, 'pending-summary.txt');
-const PRIVATE_MARKER = '.embercrew-private';
+const PRIVATE_MARKER = '.crewglow-private';
 const HEARTBEAT_EVERY_MS = 2 * 60 * 1000; // PostToolUse höchstens alle 2 Minuten melden
 const REQUEST_TIMEOUT_MS = 3000;
 
@@ -38,16 +38,16 @@ function log(msg) {
   } catch { /* egal */ }
 }
 
-/** Konfiguration: Plugin-Optionen > Umgebungsvariablen > ~/.embercrew/config.json */
+/** Konfiguration: Plugin-Optionen > Umgebungsvariablen > ~/.crewglow/config.json */
 export function loadConfig(env = process.env) {
   let file = {};
   try {
     file = JSON.parse(fs.readFileSync(path.join(STATE_DIR, 'config.json'), 'utf8'));
   } catch { /* optional */ }
   return {
-    url: (env.CLAUDE_PLUGIN_OPTION_SUPABASE_URL || env.EMBERCREW_URL || file.url || '').replace(/\/+$/, ''),
-    anonKey: env.CLAUDE_PLUGIN_OPTION_SUPABASE_ANON_KEY || env.EMBERCREW_ANON_KEY || file.anonKey || '',
-    token: env.CLAUDE_PLUGIN_OPTION_DEVICE_TOKEN || env.EMBERCREW_TOKEN || file.token || '',
+    url: (env.CLAUDE_PLUGIN_OPTION_SUPABASE_URL || env.CREWGLOW_URL || file.url || '').replace(/\/+$/, ''),
+    anonKey: env.CLAUDE_PLUGIN_OPTION_SUPABASE_ANON_KEY || env.CREWGLOW_ANON_KEY || file.anonKey || '',
+    token: env.CLAUDE_PLUGIN_OPTION_DEVICE_TOKEN || env.CREWGLOW_TOKEN || file.token || '',
   };
 }
 
@@ -90,7 +90,7 @@ export function detectProject(cwd) {
   return path.basename(findProjectRoot(cwd));
 }
 
-/** Hook-Event -> EmberCrew-Event */
+/** Hook-Event -> CrewGlow-Event */
 export function mapEvent(hookEvent) {
   switch (hookEvent) {
     case 'SessionStart': return 'start';
@@ -142,7 +142,7 @@ async function ping(cfg, body) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const res = await fetch(`${cfg.url}/rest/v1/rpc/ember_ping`, {
+    const res = await fetch(`${cfg.url}/rest/v1/rpc/glow_ping`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -213,16 +213,16 @@ function cmdStatus(args) {
   ensureStateDir();
   if (args[0] === '--clear') {
     try { fs.unlinkSync(PENDING_SUMMARY); } catch { /* egal */ }
-    console.log('EmberCrew: Zusammenfassung entfernt.');
+    console.log('CrewGlow: Zusammenfassung entfernt.');
     return;
   }
   const text = args.join(' ').replace(/\s+/g, ' ').trim().slice(0, 280);
   if (!text) {
-    console.log('Nutzung: embercrew status "<kurzer Satz>"');
+    console.log('Nutzung: crewglow status "<kurzer Satz>"');
     return;
   }
   fs.writeFileSync(PENDING_SUMMARY, text);
-  console.log(`EmberCrew: Status vorgemerkt – wird nach dieser Antwort an deine Crew gesendet:\n  "${text}"\n(Nur sichtbar, wenn deine Freigabestufe "summary" ist.)`);
+  console.log(`CrewGlow: Status vorgemerkt – wird nach dieser Antwort an deine Crew gesendet:\n  "${text}"\n(Nur sichtbar, wenn deine Freigabestufe "summary" ist.)`);
 }
 
 function cmdPrivate(args) {
@@ -230,19 +230,19 @@ function cmdPrivate(args) {
   const marker = path.join(root, PRIVATE_MARKER);
   if (args[0] === 'off') {
     try { fs.unlinkSync(marker); } catch { /* egal */ }
-    console.log(`EmberCrew: ${path.basename(root)} ist wieder normal sichtbar (gemäß deiner Freigabestufe).`);
+    console.log(`CrewGlow: ${path.basename(root)} ist wieder normal sichtbar (gemäß deiner Freigabestufe).`);
   } else {
-    fs.writeFileSync(marker, 'Dieses Projekt wird von EmberCrew nicht mit Namen geteilt.\n');
-    console.log(`EmberCrew: ${path.basename(root)} ist jetzt privat – Freunde sehen nur, dass du codest.\nTipp: ${PRIVATE_MARKER} in .gitignore eintragen, wenn es nur für dich gelten soll.`);
+    fs.writeFileSync(marker, 'Dieses Projekt wird von CrewGlow nicht mit Namen geteilt.\n');
+    console.log(`CrewGlow: ${path.basename(root)} ist jetzt privat – Freunde sehen nur, dass du codest.\nTipp: ${PRIVATE_MARKER} in .gitignore eintragen, wenn es nur für dich gelten soll.`);
   }
 }
 
 async function cmdTest() {
   const cfg = loadConfig();
-  const result = await ping(cfg, { p_event: 'heartbeat', p_session_id: 'embercrew-test' }).catch((e) => ({ ok: false, error: e.message }));
-  console.log(result?.ok ? `EmberCrew: Verbindung ok (Freigabestufe: ${result.share_level ?? 'off'})` : `EmberCrew: Fehler – ${result?.error ?? 'unbekannt'}`);
+  const result = await ping(cfg, { p_event: 'heartbeat', p_session_id: 'crewglow-test' }).catch((e) => ({ ok: false, error: e.message }));
+  console.log(result?.ok ? `CrewGlow: Verbindung ok (Freigabestufe: ${result.share_level ?? 'off'})` : `CrewGlow: Fehler – ${result?.error ?? 'unbekannt'}`);
   if (result?.ok && result.visible) {
-    await ping(cfg, { p_event: 'end', p_session_id: 'embercrew-test' }).catch(() => {});
+    await ping(cfg, { p_event: 'end', p_session_id: 'crewglow-test' }).catch(() => {});
   }
 }
 
@@ -255,15 +255,15 @@ async function main() {
       case 'private': cmdPrivate(args); break;
       case 'test': await cmdTest(); break;
       default:
-        console.log('EmberCrew – Befehle: hook | status "<text>" | status --clear | private [on|off] | test');
+        console.log('CrewGlow – Befehle: hook | status "<text>" | status --clear | private [on|off] | test');
     }
   } catch (e) {
     log(`Fehler in ${cmd}: ${e?.stack || e}`);
-    if (cmd !== 'hook') console.error(`EmberCrew: ${e?.message || e}`);
+    if (cmd !== 'hook') console.error(`CrewGlow: ${e?.message || e}`);
   }
 }
 
 // Nur ausführen, wenn direkt gestartet (nicht beim Import in Tests).
-if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('embercrew.mjs')) {
+if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('crewglow.mjs')) {
   main().finally(() => process.exit(0));
 }

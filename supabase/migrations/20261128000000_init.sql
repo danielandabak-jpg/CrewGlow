@@ -1,4 +1,4 @@
--- EmberCrew – Grundschema
+-- CrewGlow – Grundschema
 -- Presence für KI-Coding-Sessions unter Freunden + Brainstorm-Räume.
 
 create extension if not exists pgcrypto with schema extensions;
@@ -56,9 +56,9 @@ create table public.device_tokens (
 );
 
 -- ---------------------------------------------------------------------------
--- Sessions ("Embers")
+-- Sessions ("Glows")
 -- ---------------------------------------------------------------------------
-create table public.ember_sessions (
+create table public.glow_sessions (
   user_id    uuid not null references public.profiles (id) on delete cascade,
   session_id text not null,
   tool       text not null default 'claude-code',
@@ -70,15 +70,15 @@ create table public.ember_sessions (
   primary key (user_id, session_id)
 );
 
-create index ember_sessions_live_idx on public.ember_sessions (user_id) where ended_at is null;
+create index glow_sessions_live_idx on public.glow_sessions (user_id) where ended_at is null;
 
 -- Eine Session gilt als live, wenn sie nicht beendet ist und in den letzten
 -- 10 Minuten ein Lebenszeichen kam (fängt abgestürzte Terminals ab).
-create or replace view public.live_embers
+create or replace view public.live_glows
 with (security_invoker = true)
 as
   select s.*, p.username, p.display_name
-  from ember_sessions s
+  from glow_sessions s
   join profiles p on p.id = s.user_id
   where s.ended_at is null
     and s.last_seen > now() - interval '10 minutes';
@@ -122,7 +122,7 @@ $$;
 alter table public.profiles       enable row level security;
 alter table public.friendships    enable row level security;
 alter table public.device_tokens  enable row level security;
-alter table public.ember_sessions enable row level security;
+alter table public.glow_sessions enable row level security;
 alter table public.rooms          enable row level security;
 alter table public.room_members   enable row level security;
 alter table public.room_messages  enable row level security;
@@ -151,8 +151,8 @@ create policy "device_tokens_select_own" on public.device_tokens
 create policy "device_tokens_delete_own" on public.device_tokens
   for delete to authenticated using (user_id = auth.uid());
 
--- Sessions: eigene + die von Freunden. Schreiben nur über ember_ping().
-create policy "ember_sessions_select" on public.ember_sessions
+-- Sessions: eigene + die von Freunden. Schreiben nur über glow_ping().
+create policy "glow_sessions_select" on public.glow_sessions
   for select to authenticated
   using (user_id = auth.uid() or public.are_friends(auth.uid(), user_id));
 
@@ -205,7 +205,7 @@ declare
   plain text;
 begin
   if auth.uid() is null then raise exception 'not authenticated'; end if;
-  plain := 'ember_' || encode(gen_random_bytes(24), 'hex');
+  plain := 'glow_' || encode(gen_random_bytes(24), 'hex');
   insert into device_tokens (token_hash, user_id, label)
     values (encode(digest(plain, 'sha256'), 'hex'), auth.uid(), coalesce(nullif(p_label, ''), 'Mein Rechner'));
   return plain;
@@ -214,7 +214,7 @@ $$;
 
 -- Wird vom Plugin (Hooks) aufgerufen. Läuft als anon, authentifiziert über Token.
 -- p_event: start | heartbeat | summary | end
-create or replace function public.ember_ping(
+create or replace function public.glow_ping(
   p_token      text,
   p_event      text,
   p_session_id text,
@@ -246,7 +246,7 @@ begin
   select share_level into lvl from profiles where id = uid;
   if lvl = 'off' then
     -- Unsichtbar: evtl. noch offene Sessions sofort beenden.
-    update ember_sessions set ended_at = now()
+    update glow_sessions set ended_at = now()
       where user_id = uid and ended_at is null;
     return jsonb_build_object('ok', true, 'visible', false);
   end if;
@@ -261,12 +261,12 @@ begin
   summ := case when lvl = 'summary' and p_project is distinct from '' then left(p_summary, 280) end;
 
   if p_event = 'end' then
-    update ember_sessions set ended_at = now(), last_seen = now()
+    update glow_sessions set ended_at = now(), last_seen = now()
       where user_id = uid and session_id = p_session_id;
     return jsonb_build_object('ok', true);
   end if;
 
-  insert into ember_sessions as s (user_id, session_id, tool, project, summary)
+  insert into glow_sessions as s (user_id, session_id, tool, project, summary)
     values (uid, p_session_id, left(coalesce(p_tool, 'claude-code'), 32), proj, summ)
   on conflict (user_id, session_id) do update
     set last_seen = now(),
@@ -308,8 +308,8 @@ end;
 $$;
 
 -- Rechte
-revoke all on function public.ember_ping(text, text, text, text, text, text) from public;
-grant execute on function public.ember_ping(text, text, text, text, text, text) to anon, authenticated;
+revoke all on function public.glow_ping(text, text, text, text, text, text) from public;
+grant execute on function public.glow_ping(text, text, text, text, text, text) to anon, authenticated;
 
 revoke all on function public.create_device_token(text) from public, anon;
 grant execute on function public.create_device_token(text) to authenticated;
@@ -319,6 +319,6 @@ revoke all on function public.open_room_with(uuid, text) from public, anon;
 grant execute on function public.open_room_with(uuid, text) to authenticated;
 
 -- Realtime: Änderungen an Sessions und Nachrichten live an die Web-App pushen.
-alter publication supabase_realtime add table public.ember_sessions;
+alter publication supabase_realtime add table public.glow_sessions;
 alter publication supabase_realtime add table public.room_messages;
 alter publication supabase_realtime add table public.friendships;

@@ -3,4 +3,4 @@ web/config.js
 .env
 .env.*
 .DS_Store
-.embercrew-private
+.crewglow-private

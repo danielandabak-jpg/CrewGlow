@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mapEvent, buildPing, loadConfig } from '../scripts/embercrew.mjs';
+import { mapEvent, buildPing, loadConfig } from '../scripts/crewglow.mjs';
 
 test('Hook-Events werden richtig übersetzt', () => {
   assert.equal(mapEvent('SessionStart'), 'start');
@@ -25,7 +25,7 @@ test('Ohne session_id kein Ping', () => {
 });
 
 test('Plugin-Optionen haben Vorrang', () => {
-  const c = loadConfig({ CLAUDE_PLUGIN_OPTION_SUPABASE_URL: 'https://a.supabase.co/', EMBERCREW_URL: 'https://b', CLAUDE_PLUGIN_OPTION_DEVICE_TOKEN: 't' });
+  const c = loadConfig({ CLAUDE_PLUGIN_OPTION_SUPABASE_URL: 'https://a.supabase.co/', CREWGLOW_URL: 'https://b', CLAUDE_PLUGIN_OPTION_DEVICE_TOKEN: 't' });
   assert.equal(c.url, 'https://a.supabase.co');
   assert.equal(c.token, 't');
 });
