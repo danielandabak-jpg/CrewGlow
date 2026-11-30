@@ -46,9 +46,10 @@ Du brauchst drei Dinge: ein Supabase-Projekt (einmal pro Crew), das Web-Dashboar
 ### 1. Supabase (einmal pro Crew)
 
 1. Neues Supabase-Projekt anlegen (z. B. `crewglow`).
-2. Beide Migrationen **in dieser Reihenfolge** einspielen – per CLI (`supabase db push`) oder im SQL-Editor:
+2. Die Migrationen **in dieser Reihenfolge** einspielen – per CLI (`supabase db push`) oder im SQL-Editor:
    1. `supabase/migrations/20261128000000_init.sql`
    2. `supabase/migrations/20261128010000_hardening.sql`
+   3. `supabase/migrations/20261130000000_ping_limits_cleanup.sql` – Rate-Limit für `glow_ping` und Aufräumen alter Sessions alle 15 Minuten per `pg_cron`
 3. Für den ersten Test: *Authentication → Sign In / Providers → Email* → „Confirm email“ ausschalten (oder SMTP einrichten). Sonst verschickt Supabase nur wenige Bestätigungsmails pro Stunde.
 4. Unter *Project Settings → API* die **Project URL** und den **Publishable Key** (`sb_publishable_…`) notieren. Beide sind öffentlich – der Schutz läuft über Row Level Security.
 
@@ -193,7 +194,7 @@ Ohne Plugin (z. B. für andere Tools) liest das Skript die Konfiguration auch au
 - [ ] Crews/Kreise mit mehr als zwei Leuten im Raum
 - [ ] Live zuschauen (read-only) und gemeinsam prompten
 - [ ] Push-Benachrichtigung „Tobi hat gerade angefangen zu coden“
-- [ ] Rate-Limit für `glow_ping`
+- [x] Rate-Limit für `glow_ping` (Migration 20261130000000)
 
 ## Lizenz
 
