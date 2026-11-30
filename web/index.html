@@ -208,7 +208,12 @@ $('auth-form').addEventListener('submit', async (e) => {
 });
 $('btn-signup').addEventListener('click', async () => {
   $('auth-err').textContent = '';
-  const { data, error } = await sb.auth.signUp({ email: $('auth-email').value, password: $('auth-pass').value });
+  const { data, error } = await sb.auth.signUp({
+    email: $('auth-email').value,
+    password: $('auth-pass').value,
+    // Bestätigungslink führt zurück auf genau dieses Dashboard (lokal oder GitHub Pages).
+    options: { emailRedirectTo: location.origin + location.pathname },
+  });
   if (error) return ($('auth-err').textContent = error.message);
   if (!data.session) return ($('auth-err').textContent = 'Fast geschafft – bestätige deine E-Mail und logge dich dann ein.');
   boot();
