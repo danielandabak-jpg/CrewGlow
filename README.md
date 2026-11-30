@@ -68,6 +68,19 @@ npx serve web
 
 `http://localhost:3000` öffnen → registrieren → Username wählen → Freigabestufe einstellen → Freunde per Username hinzufügen.
 
+#### Dashboard online stellen (GitHub Pages)
+
+Damit deine Crew nichts lokal starten muss, veröffentlicht der Workflow `.github/workflows/pages.yml` den Ordner `web/` auf GitHub Pages. `config.js` wird dabei aus Repository-Variablen erzeugt, sie bleibt also weiterhin aus Git heraus.
+
+1. Auf GitHub: *Settings → Pages → Build and deployment → Source* auf **GitHub Actions** stellen.
+2. *Settings → Secrets and variables → Actions → Variables* → zwei Variablen anlegen:
+   - `CREWGLOW_SUPABASE_URL` = Project URL (`https://….supabase.co`)
+   - `CREWGLOW_SUPABASE_ANON_KEY` = Publishable Key (`sb_publishable_…`)
+
+   Variablen statt Secrets reichen, weil beide Werte ohnehin öffentlich im Browser landen.
+3. *Actions → Dashboard auf GitHub Pages → Run workflow* (danach läuft er bei jeder Änderung an `web/` auf `main` automatisch).
+4. In Supabase unter *Authentication → URL Configuration* die Pages-Adresse (z. B. `https://<user>.github.io/CrewGlow/`) als **Site URL** eintragen und zusätzlich unter **Redirect URLs** hinzufügen. Sonst führen Bestätigungsmails auf `localhost`.
+
 > **Tipp zum Testen allein:** Deine eigene Session siehst du nicht in deiner Crew-Liste. Leg in einem privaten Browserfenster einen zweiten Account an (z. B. `name+test@gmail.com`) und befreunde beide.
 
 ### 3. Claude Code installieren (falls noch nicht vorhanden)

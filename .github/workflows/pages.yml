@@ -1,0 +1,62 @@
+# Veröffentlicht das Dashboard (web/) auf GitHub Pages.
+# Voraussetzungen (einmalig, siehe README → "Dashboard online stellen"):
+#   - Settings → Pages → Source: "GitHub Actions"
+#   - Settings → Secrets and variables → Actions → Variables:
+#       CREWGLOW_SUPABASE_URL       z. B. https://abcd.supabase.co
+#       CREWGLOW_SUPABASE_ANON_KEY  sb_publishable_… (öffentlich, Schutz über RLS)
+name: Dashboard auf GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: config.js aus Repository-Variablen erzeugen
+        env:
+          SUPABASE_URL: ${{ vars.CREWGLOW_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.CREWGLOW_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::Repository-Variablen CREWGLOW_SUPABASE_URL und CREWGLOW_SUPABASE_ANON_KEY fehlen (Settings → Secrets and variables → Actions → Variables)."
+            exit 1
+          fi
+          case "$SUPABASE_URL" in https://*) ;; *) echo "::error::CREWGLOW_SUPABASE_URL muss mit https:// beginnen."; exit 1;; esac
+          mkdir -p _site
+          cp -r web/. _site/
+          rm -f _site/config.example.js
+          node -e '
+            const cfg = { supabaseUrl: process.env.SUPABASE_URL.replace(/\/+$/, ""), supabaseAnonKey: process.env.SUPABASE_KEY };
+            require("fs").writeFileSync("_site/config.js", "window.CREWGLOW_CONFIG = " + JSON.stringify(cfg, null, 2) + ";\n");
+          '
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
